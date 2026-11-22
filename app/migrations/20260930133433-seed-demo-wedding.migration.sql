@@ -20,10 +20,12 @@ insert into photos (position, caption, asset) values
   (13, 'Golden hour in the meadow', 'photo-14'),
   (14, 'Two bands, one promise', 'photo-15');
 
+-- The wedding is the Saturday seven to eight weeks after this runs, so the
+-- countdown is live whenever the app is created.
 update site set
   partnerOne = 'Maya Castellanos',
   partnerTwo = 'Theo Whitaker',
-  weddingAt = '2026-11-14 16:30:00-05',
+  weddingAt = (((date_trunc('week', (now() at time zone 'America/New_York') + interval '51 days')::date + 5) + time '16:30') at time zone 'America/New_York'),
   timeZone = 'America/New_York',
   venue = 'Glenmere Orchard',
   city = 'Hudson, New York',
@@ -39,16 +41,16 @@ So when Theo proposed there last fall, under the same crooked tree, Maya said ye
 Amtrak''s Empire Service runs from Penn Station to Hudson in two hours, and the station is a short walk from Warren Street. It is the easiest way up from the city, and the views along the river are worth the trip.
 
 On Saturday a shuttle will loop between the three hotels below and Glenmere Orchard, leaving from 3:30 pm and running back until midnight. Please leave the car behind and let us drive.',
-  rsvpBy = '2026-10-17',
+  rsvpBy = ((date_trunc('week', (now() at time zone 'America/New_York') + interval '51 days')::date + 5) - 28),
   coverPhotoId = (select id from photos where asset = 'photo-01')
 where id = 1;
 
 insert into events (position, name, startsAt, place, address, attire, details) values
-  (0, 'Welcome drinks', '2026-11-13 19:00:00-05', 'The Hudson Tavern', '302 Warren Street, Hudson, NY', 'Come as you are', 'Arriving Friday? Come find us for a drink and a bite. No speeches, we promise.'),
-  (1, 'Ceremony', '2026-11-14 16:30:00-05', 'The Orchard Meadow', 'Glenmere Orchard, 41 Glenmere Road, Hudson, NY', 'Cocktail attire', 'Outdoors under the old apple trees. The meadow is grass, so choose your shoes kindly, and bring a layer for when the sun goes down.'),
-  (2, 'Cocktail hour', '2026-11-14 17:15:00-05', 'The Cider Barn', 'Glenmere Orchard', 'Cocktail attire', 'Hot cider, orchard cocktails, and a fire pit on the terrace.'),
-  (3, 'Dinner & dancing', '2026-11-14 18:30:00-05', 'The Long Barn', 'Glenmere Orchard', 'Cocktail attire', 'A family-style dinner, a few toasts, and a band that knows every song you requested.'),
-  (4, 'Farewell brunch', '2026-11-15 10:30:00-05', 'The Warren House', '118 Warren Street, Hudson, NY', 'Casual', 'Coffee, pastries and one last hug before the drive home. Drop in any time until 1 pm.');
+  (0, 'Welcome drinks', ((((date_trunc('week', (now() at time zone 'America/New_York') + interval '51 days')::date + 5) - 1) + time '19:00') at time zone 'America/New_York'), 'The Hudson Tavern', '302 Warren Street, Hudson, NY', 'Come as you are', 'Arriving Friday? Come find us for a drink and a bite. No speeches, we promise.'),
+  (1, 'Ceremony', (((date_trunc('week', (now() at time zone 'America/New_York') + interval '51 days')::date + 5) + time '16:30') at time zone 'America/New_York'), 'The Orchard Meadow', 'Glenmere Orchard, 41 Glenmere Road, Hudson, NY', 'Cocktail attire', 'Outdoors under the old apple trees. The meadow is grass, so choose your shoes kindly, and bring a layer for when the sun goes down.'),
+  (2, 'Cocktail hour', (((date_trunc('week', (now() at time zone 'America/New_York') + interval '51 days')::date + 5) + time '17:15') at time zone 'America/New_York'), 'The Cider Barn', 'Glenmere Orchard', 'Cocktail attire', 'Hot cider, orchard cocktails, and a fire pit on the terrace.'),
+  (3, 'Dinner & dancing', (((date_trunc('week', (now() at time zone 'America/New_York') + interval '51 days')::date + 5) + time '18:30') at time zone 'America/New_York'), 'The Long Barn', 'Glenmere Orchard', 'Cocktail attire', 'A family-style dinner, a few toasts, and a band that knows every song you requested.'),
+  (4, 'Farewell brunch', ((((date_trunc('week', (now() at time zone 'America/New_York') + interval '51 days')::date + 5) + 1) + time '10:30') at time zone 'America/New_York'), 'The Warren House', '118 Warren Street, Hudson, NY', 'Casual', 'Coffee, pastries and one last hug before the drive home. Drop in any time until 1 pm.');
 
 insert into hotels (position, name, address, url, details) values
   (0, 'The Warren House', '118 Warren Street, Hudson, NY', 'https://example.com/warren-house', 'Our room block: mention Castellanos-Whitaker for $219 a night. Book by October 14.'),
