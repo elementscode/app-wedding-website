@@ -1,5 +1,5 @@
 import "./style.css";
-import { sql, tx, File, ValidationError } from "@elements/app";
+import { File, ValidationError, db } from "@elements/app";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { Alert } from "@elements/ui/alert";
 import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
@@ -46,12 +46,10 @@ function changed(partyId: string): Party[] {
 }
 
 export function insertParty(name: string, email: string, people: string[]): string {
-  let party = sql<{ id: string }>(
-    `insert into parties (name, code, email) values (${name}, ${uniqueCode()}, ${email}) returning id`,
-  ).firstOrThrow();
+  let party = db.query<{ id: string }>`insert into parties (name, code, email) values (${name}, ${uniqueCode()}, ${email}) returning id`.firstOrThrow();
 
   people.forEach((person, i) => {
-    sql(`insert into guests (partyId, position, name) values (${party.id}, ${i}, ${person})`);
+    db.query`insert into guests (partyId, position, name) values (${party.id}, ${i}, ${person})`;
   });
 
   return party.id;
@@ -71,7 +69,7 @@ export function addParty(name: string, email: string, people: string): Party[] {
     throw new ValidationError("Add at least one guest, one name per line.");
   }
 
-  let id = tx(() => insertParty(name.trim(), email.trim().toLowerCase(), names));
+  let id = db.tx(() => insertParty(name.trim(), email.trim().toLowerCase(), names));
 
   return changed(id);
 }
@@ -86,17 +84,17 @@ export function saveParty(form: PartyForm): Party[] {
     throw new ValidationError("A party needs a name and at least one guest.");
   }
 
-  tx(() => {
-    sql(`update parties set name = ${form.name.trim()}, email = ${form.email.trim().toLowerCase()} where id = ${form.id}`);
+  db.tx(() => {
+    db.query`update parties set name = ${form.name.trim()}, email = ${form.email.trim().toLowerCase()} where id = ${form.id}`;
 
     let keep = names.filter((g) => g.id).map((g) => g.id);
-    sql(`delete from guests where partyId = ${form.id} and not (id = any(${keep}::uuid[]))`);
+    db.query`delete from guests where partyId = ${form.id} and not (id = any(${keep}::uuid[]))`;
 
     names.forEach((g, i) => {
       if (g.id) {
-        sql(`update guests set name = ${g.name.trim()}, position = ${i} where id = ${g.id} and partyId = ${form.id}`);
+        db.query`update guests set name = ${g.name.trim()}, position = ${i} where id = ${g.id} and partyId = ${form.id}`;
       } else {
-        sql(`insert into guests (partyId, position, name) values (${form.id}, ${i}, ${g.name.trim()})`);
+        db.query`insert into guests (partyId, position, name) values (${form.id}, ${i}, ${g.name.trim()})`;
       }
     });
   });
@@ -108,7 +106,7 @@ export function saveParty(form: PartyForm): Party[] {
 export function deleteParty(id: string): Party[] {
   coupleOrThrow();
 
-  sql(`delete from parties where id = ${id}`);
+  db.query`delete from parties where id = ${id}`;
 
   return changed(id);
 }
@@ -117,7 +115,7 @@ export function deleteParty(id: string): Party[] {
 export function newCodeFor(id: string): Party[] {
   coupleOrThrow();
 
-  sql(`update parties set code = ${uniqueCode()} where id = ${id}`);
+  db.query`update parties set code = ${uniqueCode()} where id = ${id}`;
 
   return changed(id);
 }
@@ -151,16 +149,14 @@ export function importCsv(text: string): ImportResult {
 
   let result = { parties: 0, guests: 0, skipped };
 
-  tx(() => {
+  db.tx(() => {
     for (let g of groups.values()) {
-      let existing = sql<{ id: string; count: number }>(
-        `select p.id, (select count(*)::int from guests where partyId = p.id) as count
-         from parties p where lower(p.name) = ${g.name.toLowerCase()} limit 1`,
-      ).first();
+      let existing = db.query<{ id: string; count: number }>`select p.id, (select count(*)::int from guests where partyId = p.id) as count
+         from parties p where lower(p.name) = ${g.name.toLowerCase()} limit 1`.first();
 
       if (existing) {
         g.people.forEach((person, i) => {
-          sql(`insert into guests (partyId, position, name) values (${existing!.id}, ${existing!.count + i}, ${person})`);
+          db.query`insert into guests (partyId, position, name) values (${existing!.id}, ${existing!.count + i}, ${person})`;
         });
       } else {
         insertParty(g.name, g.email, g.people);

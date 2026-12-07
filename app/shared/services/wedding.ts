@@ -1,4 +1,4 @@
-import { sql } from "@elements/app";
+import { db } from "@elements/app";
 import photo01 from "#app/shared/assets/seed/photo-01.jpg";
 import photo02 from "#app/shared/assets/seed/photo-02.jpg";
 import photo03 from "#app/shared/assets/seed/photo-03.jpg";
@@ -125,28 +125,20 @@ export function formatDay(d: Date, timeZone: string): string {
 }
 
 export function loadSite(): Site {
-  return sql<Site>(
-    `select partnerOne, partnerTwo, weddingAt, timeZone, venue, city, tagline,
+  return db.query<Site>`select partnerOne, partnerTwo, weddingAt, timeZone, venue, city, tagline,
             storyTitle, story, travel, rsvpBy, coverPhotoId
-     from site where id = 1`,
-  ).firstOrThrow("site row missing");
+     from site where id = 1`.firstOrThrow("site row missing");
 }
 
 export function loadEvents(): WeddingEvent[] {
-  return sql<WeddingEvent>(
-    `select id, position, name, startsAt, place, address, attire, details
-     from events order by startsAt, position`,
-  ).all();
+  return db.query<WeddingEvent>`select id, position, name, startsAt, place, address, attire, details
+     from events order by startsAt, position`.all();
 }
 
 export function loadHotels(): Hotel[] {
-  return sql<Hotel>(
-    `select id, position, name, address, url, details from hotels order by position, createdAt`,
-  ).all();
+  return db.query<Hotel>`select id, position, name, address, url, details from hotels order by position, createdAt`.all();
 }
 
 export function loadPhotos(): Photo[] {
-  return sql<Photo>(
-    `select id, position, caption, asset, hash from photos order by position, createdAt`,
-  ).all();
+  return db.query<Photo>`select id, position, caption, asset, hash from photos order by position, createdAt`.all();
 }

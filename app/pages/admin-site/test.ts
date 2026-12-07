@@ -1,10 +1,10 @@
-import { test, equal, session, sql } from "@elements/app";
+import { test, equal, session, db } from "@elements/app";
 import { saveSite, loadSiteForm, saveEvent } from "./services";
 import { loadSite } from "#app/shared/services/wedding";
 import { datePart, timePart, joinLocal } from "./template";
 
 function signIn() {
-  let u = sql<{ id: string }>(`insert into users (email, name, passwordHash) values (${`c-${crypto.randomUUID().slice(0, 8)}@x.com`}, 'C', 'x') returning id`).firstOrThrow();
+  let u = db.query<{ id: string }>`insert into users (email, name, passwordHash) values (${`c-${crypto.randomUUID().slice(0, 8)}@x.com`}, 'C', 'x') returning id`.firstOrThrow();
   session.login({ userId: u.id, userName: "C" });
 }
 

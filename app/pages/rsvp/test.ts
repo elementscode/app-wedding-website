@@ -1,12 +1,10 @@
-import { test, equal, assert, errorf, sql } from "@elements/app";
+import { test, equal, assert, errorf, db } from "@elements/app";
 import { findInvitation, submitRsvp, replyFor, RsvpReply } from "./template";
 
 function seedParty(): string {
-  let p = sql<{ id: string }>(
-    `insert into parties (name, code, email) values ('The Testers', 'TEST42', 'old@example.com') returning id`,
-  ).firstOrThrow();
+  let p = db.query<{ id: string }>`insert into parties (name, code, email) values ('The Testers', 'TEST42', 'old@example.com') returning id`.firstOrThrow();
 
-  sql(`insert into guests (partyId, position, name) values (${p.id}, 0, 'Ada Tester'), (${p.id}, 1, 'Bo Tester')`);
+  db.query`insert into guests (partyId, position, name) values (${p.id}, 0, 'Ada Tester'), (${p.id}, 1, 'Bo Tester')`;
 
   return p.id;
 }
@@ -64,7 +62,7 @@ test("rsvp", () => {
     assert(saved.respondedAt !== null, "respondedAt should be set");
     equal(saved.guests.map((g) => [g.attending, g.meal, g.dietary]), [[true, "veg", "No nuts"], [false, null, ""]]);
 
-    let row = sql<{ n: number }>(`select count(*)::int as n from guests where partyId = ${id} and attending is not null`).firstOrThrow();
+    let row = db.query<{ n: number }>`select count(*)::int as n from guests where partyId = ${id} and attending is not null`.firstOrThrow();
     equal(row.n, 2);
   });
 });

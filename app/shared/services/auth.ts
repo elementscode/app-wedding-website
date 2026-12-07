@@ -1,4 +1,4 @@
-import { sql, session, redirect, AuthError, ForbiddenError } from "@elements/app";
+import { session, redirect, AuthError, ForbiddenError, db } from "@elements/app";
 
 /** The account the seed creates, shown on the sign-in page. */
 export const DEMO_LOGIN = { email: "couple@vowbell.dev", password: "vowbell2026" };
@@ -11,11 +11,9 @@ export function signin(email: string, password: string) {
     throw new AuthError("Enter your email and password.");
   }
 
-  let user = sql<{ id: string; name: string }>(
-    `select id, name from users
+  let user = db.query<{ id: string; name: string }>`select id, name from users
      where email = ${address}
-       and passwordHash = crypt(${password}, passwordHash)`,
-  ).first();
+       and passwordHash = crypt(${password}, passwordHash)`.first();
 
   if (!user) {
     throw new AuthError("That email and password don't match.");
@@ -35,7 +33,7 @@ export function coupleOrThrow() {
 
   let id = session.getOrThrow("userId");
 
-  if (sql(`select 1 from users where id = ${id}`).empty()) {
+  if (db.query`select 1 from users where id = ${id}`.empty()) {
     throw new ForbiddenError("Only the couple can do that.");
   }
 }

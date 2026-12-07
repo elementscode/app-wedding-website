@@ -1,4 +1,4 @@
-import { sql, tx, File, ValidationError } from "@elements/app";
+import { sql, File, ValidationError, db } from "@elements/app";
 import { coupleOrThrow } from "#app/shared/services/auth";
 import { Photo, loadPhotos } from "#app/shared/services/wedding";
 
@@ -40,30 +40,24 @@ const ALLOWED = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
 const MAX_BYTES = 8 * 1024 * 1024;
 
 export function loadSiteForm(): SiteForm {
-  return sql<SiteForm>(
-    `select partnerOne, partnerTwo,
+  return db.query<SiteForm>`select partnerOne, partnerTwo,
             to_char(weddingAt at time zone timeZone, 'YYYY-MM-DD"T"HH24:MI') as weddingLocal,
             timeZone, venue, city, tagline,
             coalesce(to_char(rsvpBy, 'YYYY-MM-DD'), '') as rsvpBy,
             storyTitle, story, travel, coalesce(coverPhotoId::text, '') as coverPhotoId
-     from site where id = 1`,
-  ).firstOrThrow("site row missing");
+     from site where id = 1`.firstOrThrow("site row missing");
 }
 
 export function loadEventForms(): EventForm[] {
-  return sql<EventForm>(
-    `select e.id, e.name,
+  return db.query<EventForm>`select e.id, e.name,
             to_char(e.startsAt at time zone s.timeZone, 'YYYY-MM-DD"T"HH24:MI') as startsLocal,
             e.place, e.address, e.attire, e.details
      from events e, site s
-     order by e.startsAt, e.position`,
-  ).all();
+     order by e.startsAt, e.position`.all();
 }
 
 export function loadHotelForms(): HotelForm[] {
-  return sql<HotelForm>(
-    `select id, name, address, url, details from hotels order by position, createdAt`,
-  ).all();
+  return db.query<HotelForm>`select id, name, address, url, details from hotels order by position, createdAt`.all();
 }
 
 function checkLocal(value: string, what: string) {
@@ -82,8 +76,7 @@ export function saveSite(form: SiteForm): SiteForm {
 
   checkLocal(form.weddingLocal, "the wedding");
 
-  sql(
-    `update site set
+  db.query`update site set
        partnerOne = ${form.partnerOne.trim()},
        partnerTwo = ${form.partnerTwo.trim()},
        weddingAt = (${form.weddingLocal}::timestamp at time zone timeZone),
@@ -94,8 +87,7 @@ export function saveSite(form: SiteForm): SiteForm {
        storyTitle = ${form.storyTitle.trim()},
        story = ${form.story.trim()},
        travel = ${form.travel.trim()}
-     where id = 1`,
-  );
+     where id = 1`;
 
   return loadSiteForm();
 }
@@ -110,19 +102,15 @@ export function saveEvent(form: EventForm): EventForm[] {
 
   checkLocal(form.startsLocal, form.name);
 
-  let startsAt = sql.raw(`(${form.startsLocal}::timestamp at time zone (select timeZone from site where id = 1))`);
+  let startsAt = sql`(${form.startsLocal}::timestamp at time zone (select timeZone from site where id = 1))`;
 
   if (form.id) {
-    sql(
-      `update events set name = ${form.name.trim()}, startsAt = ${startsAt}, place = ${form.place.trim()},
+    db.query`update events set name = ${form.name.trim()}, startsAt = ${startsAt}, place = ${form.place.trim()},
          address = ${form.address.trim()}, attire = ${form.attire.trim()}, details = ${form.details.trim()}
-       where id = ${form.id}`,
-    );
+       where id = ${form.id}`;
   } else {
-    sql(
-      `insert into events (name, startsAt, place, address, attire, details)
-       values (${form.name.trim()}, ${startsAt}, ${form.place.trim()}, ${form.address.trim()}, ${form.attire.trim()}, ${form.details.trim()})`,
-    );
+    db.query`insert into events (name, startsAt, place, address, attire, details)
+       values (${form.name.trim()}, ${startsAt}, ${form.place.trim()}, ${form.address.trim()}, ${form.attire.trim()}, ${form.details.trim()})`;
   }
 
   return loadEventForms();
@@ -132,7 +120,7 @@ export function saveEvent(form: EventForm): EventForm[] {
 export function deleteEvent(id: string): EventForm[] {
   coupleOrThrow();
 
-  sql(`delete from events where id = ${id}`);
+  db.query`delete from events where id = ${id}`;
 
   return loadEventForms();
 }
@@ -146,17 +134,13 @@ export function saveHotel(form: HotelForm): HotelForm[] {
   }
 
   if (form.id) {
-    sql(
-      `update hotels set name = ${form.name.trim()}, address = ${form.address.trim()},
+    db.query`update hotels set name = ${form.name.trim()}, address = ${form.address.trim()},
          url = ${form.url.trim()}, details = ${form.details.trim()}
-       where id = ${form.id}`,
-    );
+       where id = ${form.id}`;
   } else {
-    sql(
-      `insert into hotels (name, address, url, details, position)
+    db.query`insert into hotels (name, address, url, details, position)
        values (${form.name.trim()}, ${form.address.trim()}, ${form.url.trim()}, ${form.details.trim()},
-               (select coalesce(max(position) + 1, 0) from hotels))`,
-    );
+               (select coalesce(max(position) + 1, 0) from hotels))`;
   }
 
   return loadHotelForms();
@@ -166,7 +150,7 @@ export function saveHotel(form: HotelForm): HotelForm[] {
 export function deleteHotel(id: string): HotelForm[] {
   coupleOrThrow();
 
-  sql(`delete from hotels where id = ${id}`);
+  db.query`delete from hotels where id = ${id}`;
 
   return loadHotelForms();
 }
@@ -185,12 +169,10 @@ export function uploadPhotos(files: File[]): Photo[] {
     }
   }
 
-  tx(() => {
+  db.tx(() => {
     for (let f of files) {
-      sql(
-        `insert into photos (caption, contentType, data, position)
-         values ('', ${f.contentType}, ${f.data}, (select coalesce(max(position) + 1, 0) from photos))`,
-      );
+      db.query`insert into photos (caption, contentType, data, position)
+         values ('', ${f.contentType}, ${f.data}, (select coalesce(max(position) + 1, 0) from photos))`;
     }
   });
 
@@ -201,7 +183,7 @@ export function uploadPhotos(files: File[]): Photo[] {
 export function captionPhoto(id: string, caption: string) {
   coupleOrThrow();
 
-  sql(`update photos set caption = ${caption.trim()} where id = ${id}`);
+  db.query`update photos set caption = ${caption.trim()} where id = ${id}`;
 }
 
 /** @rpc */
@@ -219,8 +201,8 @@ export function movePhoto(id: string, by: number): Photo[] {
   let [moved] = photos.splice(from, 1);
   photos.splice(to, 0, moved);
 
-  tx(() => {
-    photos.forEach((p, i) => sql(`update photos set position = ${i} where id = ${p.id}`));
+  db.tx(() => {
+    photos.forEach((p, i) => db.query`update photos set position = ${i} where id = ${p.id}`);
   });
 
   return loadPhotos();
@@ -230,7 +212,7 @@ export function movePhoto(id: string, by: number): Photo[] {
 export function deletePhoto(id: string): Photo[] {
   coupleOrThrow();
 
-  sql(`delete from photos where id = ${id}`);
+  db.query`delete from photos where id = ${id}`;
 
   return loadPhotos();
 }
@@ -239,7 +221,7 @@ export function deletePhoto(id: string): Photo[] {
 export function setCover(id: string): SiteForm {
   coupleOrThrow();
 
-  sql(`update site set coverPhotoId = ${id} where id = 1`);
+  db.query`update site set coverPhotoId = ${id} where id = 1`;
 
   return loadSiteForm();
 }

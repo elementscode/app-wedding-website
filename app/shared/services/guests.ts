@@ -1,4 +1,4 @@
-import { Channel, sql } from "@elements/app";
+import { Channel, db } from "@elements/app";
 import { Meal } from "#app/shared/services/wedding";
 
 export interface PartyGuest {
@@ -50,7 +50,7 @@ export function uniqueCode(): string {
   for (;;) {
     let code = newCode();
 
-    if (sql(`select 1 from parties where code = ${code}`).empty()) {
+    if (db.query`select 1 from parties where code = ${code}`.empty()) {
       return code;
     }
   }
@@ -63,29 +63,23 @@ function withGuests(rows: PartyRow[]): Party[] {
 
   let ids = rows.map((r) => r.id);
 
-  let guests = sql<PartyGuest>(
-    `select id, partyId, position, name, attending, meal, dietary
+  let guests = db.query<PartyGuest>`select id, partyId, position, name, attending, meal, dietary
      from guests where partyId = any(${ids}::uuid[])
-     order by position, createdAt`,
-  ).all();
+     order by position, createdAt`.all();
 
   return rows.map((r) => ({ ...r, guests: guests.filter((g) => g.partyId === r.id) }));
 }
 
 export function loadPartyByCode(code: string): Party | undefined {
-  let rows = sql<PartyRow>(
-    `select id, name, code, email, song, message, respondedAt, createdAt
-     from parties where code = ${normalizeCode(code)}`,
-  ).all();
+  let rows = db.query<PartyRow>`select id, name, code, email, song, message, respondedAt, createdAt
+     from parties where code = ${normalizeCode(code)}`.all();
 
   return withGuests(rows)[0];
 }
 
 export function loadParties(): Party[] {
-  let rows = sql<PartyRow>(
-    `select id, name, code, email, song, message, respondedAt, createdAt
-     from parties order by name`,
-  ).all();
+  let rows = db.query<PartyRow>`select id, name, code, email, song, message, respondedAt, createdAt
+     from parties order by name`.all();
 
   return withGuests(rows);
 }

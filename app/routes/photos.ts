@@ -1,4 +1,4 @@
-import { Request, Response, sql } from "@elements/app";
+import { Request, Response, db } from "@elements/app";
 
 const INLINE = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
 const YEAR = 31536000;
@@ -11,9 +11,7 @@ interface PhotoBytes {
 
 /** An uploaded photo. The hash in the url makes it safe to cache forever. */
 export default function servePhoto(req: Request, res: Response) {
-  let p = sql<PhotoBytes>(
-    `select hash, contentType, data from photos where id = ${req.params.id} and data is not null`,
-  ).firstOrThrow("photo not found");
+  let p = db.query<PhotoBytes>`select hash, contentType, data from photos where id = ${req.params.id} and data is not null`.firstOrThrow("photo not found");
 
   if (req.params.hash !== p.hash) {
     res.status(404);

@@ -1,4 +1,4 @@
-import { test, equal, assert, session, sql } from "@elements/app";
+import { test, equal, assert, session, db } from "@elements/app";
 import { trackerStats, partyStatus, visibleParties, fetchParties } from "./template";
 import { Party } from "#app/shared/services/guests";
 
@@ -49,7 +49,7 @@ test("rsvp tracker", () => {
       equal(err.statusCode, 401);
     }
 
-    let u = sql<{ id: string }>(`insert into users (email, name, passwordHash) values (${`c-${crypto.randomUUID().slice(0, 8)}@x.com`}, 'C', 'x') returning id`).firstOrThrow();
+    let u = db.query<{ id: string }>`insert into users (email, name, passwordHash) values (${`c-${crypto.randomUUID().slice(0, 8)}@x.com`}, 'C', 'x') returning id`.firstOrThrow();
     session.login({ userId: u.id, userName: "C" });
     assert(Array.isArray(fetchParties()));
   });

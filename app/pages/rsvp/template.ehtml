@@ -1,5 +1,5 @@
 import "./style.css";
-import { sql, tx, email, NotFoundError, ValidationError } from "@elements/app";
+import { email, NotFoundError, ValidationError, db } from "@elements/app";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { SiteHeader, SiteFooter } from "#app/shared/templates/site-header";
 import { Site, MEALS, mealLabel, formatDay, loadSite } from "#app/shared/services/wedding";
@@ -75,27 +75,23 @@ export function submitRsvp(reply: RsvpReply): Party {
   let party = findInvitation(reply.code);
   checkReply(reply, party);
 
-  tx(() => {
+  db.tx(() => {
     for (let g of party.guests) {
       let r = reply.guests.find((x) => x.id === g.id)!;
 
-      sql(
-        `update guests
+      db.query`update guests
          set attending = ${r.attending},
              meal = ${r.attending ? r.meal : null},
              dietary = ${r.attending ? r.dietary.trim() : ""}
-         where id = ${g.id} and partyId = ${party.id}`,
-      );
+         where id = ${g.id} and partyId = ${party.id}`;
     }
 
-    sql(
-      `update parties
+    db.query`update parties
        set email = ${reply.email.trim().toLowerCase()},
            song = ${reply.song.trim()},
            message = ${reply.message.trim()},
            respondedAt = now()
-       where id = ${party.id}`,
-    );
+       where id = ${party.id}`;
   });
 
   let saved = findInvitation(reply.code);
