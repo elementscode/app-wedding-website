@@ -1,7 +1,7 @@
 -- demo couple, site content, photos and guests
 
 insert into users (email, name, passwordHash) values
-  ('couple@vowbell.dev', 'Maya & Theo', crypt('vowbell2026', genSalt('bf', 12)));
+  ('couple@example.com', 'Maya & Theo', crypt('demo2026', genSalt('bf', 12)));
 
 insert into photos (position, caption, asset) values
   (0, 'The aisle, waiting for us', 'photo-01'),
@@ -55,7 +55,7 @@ insert into events (position, name, startsAt, place, address, attire, details) v
 insert into hotels (position, name, address, url, details) values
   (0, 'The Warren House', '118 Warren Street, Hudson, NY', 'https://example.com/warren-house', 'Our room block: mention Castellanos-Whitaker for $219 a night. Book by October 14.'),
   (1, 'The Orchard Inn', '9 Glenmere Road, Hudson, NY', 'https://example.com/orchard-inn', 'A five-minute walk from the ceremony. Twelve rooms, so book early.'),
-  (2, 'Riverside Motor Lodge', '770 Front Street, Catskill, NY', 'https://example.com/riverside-lodge', 'Just across the river, with a shuttle stop out front. Use code VOWBELL for 15% off.');
+  (2, 'Riverside Motor Lodge', '770 Front Street, Catskill, NY', 'https://example.com/riverside-lodge', 'Just across the river, with a shuttle stop out front. Use code MAYATHEO for 15% off.');
 
 -- 40 parties, 80 guests. About half have responded.
 with p as (insert into parties (name, code, email, song, message, respondedAt) values ('Sofia & Noah Moreau', 'ROSE26', 'sofia.moreau@example.com', '', '', null) returning id)

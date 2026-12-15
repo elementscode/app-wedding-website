@@ -1,7 +1,7 @@
 import { session, redirect, AuthError, ForbiddenError, db } from "@elements/app";
 
 /** The account the seed creates, shown on the sign-in page. */
-export const DEMO_LOGIN = { email: "couple@vowbell.dev", password: "vowbell2026" };
+export const DEMO_LOGIN = { email: "couple@example.com", password: "demo2026" };
 
 /** @rpc */
 export function signin(email: string, password: string) {

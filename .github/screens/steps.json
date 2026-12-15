@@ -1,18 +1,17 @@
 {
-  "base": "http://localhost:4156",
-  "out": "/Users/cmather/elements/projects/demos/_shots/wedding-website",
-  "debugPort": 9456,
+  "base": "http://localhost:4000",
+  "out": ".github/screens",
   "steps": [
     {
       "goto": "/signin"
     },
     {
       "type": "input[name=email]",
-      "text": "couple@vowbell.dev"
+      "text": "couple@example.com"
     },
     {
       "type": "input[name=password]",
-      "text": "vowbell2026"
+      "text": "demo2026"
     },
     {
       "click": "button[type=submit]"
