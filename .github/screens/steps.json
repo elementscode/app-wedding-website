@@ -1,0 +1,56 @@
+{
+  "base": "http://localhost:4156",
+  "out": "/Users/cmather/elements/projects/demos/_shots/wedding-website",
+  "debugPort": 9456,
+  "steps": [
+    {
+      "goto": "/signin"
+    },
+    {
+      "type": "input[name=email]",
+      "text": "couple@vowbell.dev"
+    },
+    {
+      "type": "input[name=password]",
+      "text": "vowbell2026"
+    },
+    {
+      "click": "button[type=submit]"
+    },
+    {
+      "wait": 2000
+    },
+    {
+      "goto": "/admin"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "rsvps"
+    },
+    {
+      "shot": "replies",
+      "scrollY": 820
+    },
+    {
+      "goto": "/admin/guests"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "guests"
+    },
+    {
+      "goto": "/admin/site"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "site",
+      "scrollY": 1250
+    }
+  ]
+}

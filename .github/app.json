@@ -1,0 +1,86 @@
+{
+  "app": "vowbell",
+  "slug": "wedding-website",
+  "name": "Wedding Website",
+  "kind": "wedding website",
+  "lede": "An open source wedding website for a couple and their guests, with a countdown, RSVPs by invite code, a guest list and an RSVP tracker. You customize the wedding website with your AI agent as your wedding needs change.",
+  "features": [
+    {
+      "title": "Public site",
+      "text": "Guests see the couple's names, the date, a countdown, the story, the schedule, travel details, hotels and a photo gallery."
+    },
+    {
+      "title": "RSVP by code",
+      "text": "A guest enters the invite code from the invitation, answers for each person in the party and chooses a meal. Guests can add a dietary note, a song request and a message."
+    },
+    {
+      "title": "Confirmation email",
+      "text": "Each party gets a confirmation email at the address given on the RSVP form."
+    },
+    {
+      "title": "RSVP tracker",
+      "text": "The couple see how many guests are attending, declined and waiting, the meal counts, dietary notes, song requests and every reply. The couple can export the replies as a CSV file."
+    },
+    {
+      "title": "Guest list",
+      "text": "The couple add parties one at a time or import them from a CSV file. Each party gets its own invite code and a link to copy."
+    },
+    {
+      "title": "Site editor",
+      "text": "The couple edit the story, schedule, travel and hotels, and upload photos, caption them, reorder them and choose the cover photo."
+    }
+  ],
+  "shots": [
+    {
+      "key": "rsvps",
+      "label": "RSVP tracker",
+      "text": "Totals for invited, attending, declined and waiting guests, with meal counts, dietary notes and song requests."
+    },
+    {
+      "key": "replies",
+      "label": "Replies",
+      "text": "Each party's replies, with every guest's answer and meal, the party's note and the time of the reply."
+    },
+    {
+      "key": "guests",
+      "label": "Guest list",
+      "text": "Every party with its invite code and reply status, a search box and a form to add a party."
+    },
+    {
+      "key": "site",
+      "label": "Site editor",
+      "text": "The forms the couple use to change the story and the schedule that guests see on the site."
+    }
+  ],
+  "requests": [
+    "Add a plus-one question to the RSVP form, and show the plus-ones in the tracker.",
+    "Email each party that has not replied a reminder a week before the reply-by date.",
+    "Add a registry page to the site with links to the stores where we registered."
+  ],
+  "parts": [
+    {
+      "title": "Sign-in and sessions",
+      "text": "The couple sign in to see the tracker, the guest list and the site editor. Guests need only an invite code."
+    },
+    {
+      "title": "Channels",
+      "text": "A channel sends each new RSVP to the couple's tracker, so the counts change while the couple have the page open."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly, such as the function that saves a party's RSVP and the function that imports the guest CSV file."
+    },
+    {
+      "title": "Email",
+      "text": "The RSVP confirmation email."
+    },
+    {
+      "title": "File uploads",
+      "text": "The couple upload photos, and the site serves them in the gallery."
+    },
+    {
+      "title": "Migrations",
+      "text": "SQL files define the tables and the sample wedding, and the build applies each file."
+    }
+  ]
+}

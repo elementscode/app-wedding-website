@@ -1,89 +1,33 @@
-![A wedding website with RSVPs, built by Claude Code on Elements: the home page hero with the couple's names, the date and place, and a countdown to the ceremony.](https://elements.dev/demos/01a0f429-2d0f-7fde-8ea7-775ea6066cd6/poster?v=5b0b89c94288)
+![Wedding Website: Totals for invited, attending, declined and waiting guests, with meal counts, dietary notes and song requests.](.github/wedding-website.png)
 
-# Build your own wedding website
+# Wedding Website
 
-This repo is a finished wedding website, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
+An open source wedding website for a couple and their guests, with a countdown, RSVPs by invite code, a guest list and an RSVP tracker. Use the wedding website as it is, or ask an AI agent such as Claude Code for each change your wedding needs.
 
-A wedding site with a countdown, RSVPs by invite code with meal choices, CSV guest import, and a live RSVP tracker. The [demo page](https://elements.dev/demos/01a0f429-2d0f-7fde-8ea7-775ea6066cd6) has the prompt that built this app. The source is MIT licensed.
+**[Run the wedding website on your machine](https://elements.dev/apps/wedding-website)**
 
-## Run it on your machine
+The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started. Need help? Write to hello@elements.dev.
 
-Use a terminal or VS Code. Both end with your own copy of this app running.
+## Features
 
-### Terminal
+- **Public site.** Guests see the couple's names, the date, a countdown, the story, the schedule, travel details, hotels and a photo gallery.
+- **RSVP by code.** A guest enters the invite code from the invitation, answers for each person in the party and chooses a meal. Guests can add a dietary note, a song request and a message.
+- **Confirmation email.** Each party gets a confirmation email at the address given on the RSVP form.
+- **RSVP tracker.** The couple see how many guests are attending, declined and waiting, the meal counts, dietary notes, song requests and every reply. The couple can export the replies as a CSV file.
+- **Guest list.** The couple add parties one at a time or import them from a CSV file. Each party gets its own invite code and a link to copy.
+- **Site editor.** The couple edit the story, schedule, travel and hotels, and upload photos, caption them, reorder them and choose the cover photo.
 
-Paste this into a terminal. It installs Elements, creates your copy of this app and starts it.
+## Elements
 
-macOS and Linux:
+You continue building the wedding website with your own AI agent and the Elements tooling.
 
-```bash
-curl -fsSL "https://elements.dev/install?create=vowbell&scaffold=demo-vowbell" | sh
-```
+Elements is a build server, full stack framework, Postgres database and deployment, engineered as one system. This wedding website is built with these parts of Elements:
 
-Windows, in PowerShell:
+- **Sign-in and sessions.** The couple sign in to see the tracker, the guest list and the site editor. Guests need only an invite code.
+- **Channels.** A channel sends each new RSVP to the couple's tracker, so the counts change while the couple have the page open.
+- **RPC functions.** The browser calls server functions directly, such as the function that saves a party's RSVP and the function that imports the guest CSV file.
+- **Email.** The RSVP confirmation email.
+- **File uploads.** The couple upload photos, and the site serves them in the gallery.
+- **Migrations.** SQL files define the tables and the sample wedding, and the build applies each file.
 
-```powershell
-irm "https://elements.dev/install.ps1?create=vowbell&scaffold=demo-vowbell" | iex
-```
-
-If Elements is already installed:
-
-```bash
-elements create vowbell -scaffold=elementscode/demo-vowbell
-cd vowbell
-elements start
-```
-
-### VS Code
-
-**1. Install Elements.** In VS Code, choose Terminal › New Terminal from the menu, paste the command for your system and press Enter.
-
-macOS and Linux:
-
-```bash
-curl -fsSL https://elements.dev/install | sh
-```
-
-Windows:
-
-```powershell
-irm https://elements.dev/install.ps1 | iex
-```
-
-**2. Create your copy of this app.** Still in VS Code, open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app`, select **Elements: New App** and press Enter. Paste this into the name box and press Enter:
-
-```text
-vowbell -scaffold=elementscode/demo-vowbell
-```
-
-Your copy of this app opens in VS Code with a terminal and Claude Code on the left.
-
-**3. Start your app.** Paste this into that VS Code terminal and press Enter:
-
-```bash
-elements start
-```
-
-Your app opens in VS Code's browser.
-
-The [getting started guide](https://elements.dev/start) shows each step with screenshots. Need help? Write to hello@elements.dev.
-
-## How it's built
-
-Vowbell needed a public wedding site, RSVPs by invite code with a confirmation email, a guest list the couple can import from a spreadsheet, and a tracker that fills in as replies arrive. Each of those is a part of Elements, so the agent spent its 23 minutes on the wedding itself.
-
-- **RSVPs as function calls.** The RSVP page finds a party by its invite code and saves every guest's answer and meal choice in one transaction through an `@rpc` written right in the page's template, then emails a confirmation.
-
-- **A live tracker.** Every RSVP and guest list edit notifies a channel, and the couple's tracker listens on it, so a reply shows up in the counts while they watch. The replies export as CSV.
-
-- **Guest import.** The guests page sends a CSV file to an rpc that reads the rows into parties and gives each one a six-character invite code from an alphabet chosen to read cleanly off paper.
-
-- **Site editing and photos.** The couple edits the story, events, hotels and gallery through rpcs. Photo uploads arrive as `File` values and are served under their content hash, and the seed photos and display font ship as assets.
-
-- **Data from SQL files.** Two migrations define the wedding and seed the couple, their story and gallery, events, hotels, and 40 parties with 80 guests, about half of whom have replied.
-
-- **Sessions.** Every admin rpc and the CSV export check that the signed-in user is one of the couple.
-
-## Why Elements
-
-Elements is an integrated full-stack app framework and a project server. The project server checks the agent's work as it builds: it type-checks the server and browser code, analyzes the program, applies migrations and runs the tests, then reports the results to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.
+The build server checks the agent's work as the agent builds: it type checks the server and browser code, applies migrations and reports each error to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.

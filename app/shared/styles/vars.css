@@ -1,17 +1,17 @@
 @layer tokens {
   :root {
     /* A warm terracotta rose, low in chroma so it reads as ink, not as a sign. */
-    --brand-50: oklch(0.975 0.010 40);
-    --brand-100: oklch(0.945 0.022 40);
-    --brand-200: oklch(0.89 0.045 40);
-    --brand-300: oklch(0.81 0.070 40);
-    --brand-400: oklch(0.71 0.095 40);
-    --brand-500: oklch(0.62 0.110 40);
-    --brand-600: oklch(0.53 0.105 40);
-    --brand-700: oklch(0.45 0.090 40);
-    --brand-800: oklch(0.36 0.070 40);
-    --brand-900: oklch(0.26 0.050 40);
-    --brand-950: oklch(0.18 0.035 40);
+    --brand-50: oklch(0.975 0.010 257);
+    --brand-100: oklch(0.945 0.022 257);
+    --brand-200: oklch(0.89 0.045 257);
+    --brand-300: oklch(0.81 0.070 257);
+    --brand-400: oklch(0.71 0.095 257);
+    --brand-500: oklch(0.62 0.110 257);
+    --brand-600: oklch(0.53 0.105 257);
+    --brand-700: oklch(0.45 0.090 257);
+    --brand-800: oklch(0.36 0.070 257);
+    --brand-900: oklch(0.26 0.050 257);
+    --brand-950: oklch(0.18 0.035 257);
     --accent: var(--brand-600);
     --accent-deep: var(--brand-700);
     --accent-soft: var(--brand-50);
