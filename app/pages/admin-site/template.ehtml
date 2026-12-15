@@ -4,7 +4,7 @@ import { File } from "@elements/app";
 import { Alert } from "@elements/ui/alert";
 import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
 import { Badge } from "@elements/ui/badge";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Card, CardContent, CardFooter } from "@elements/ui/card";
 import { DatePicker } from "@elements/ui/date-picker";
 import { Field } from "@elements/ui/field";
@@ -165,7 +165,7 @@ function localLabel(local: string): string {
             <h1>Site & photos</h1>
             <p class="text-sm">Everything guests see on the wedding site. Changes go live when you save.</p>
           </div>
-          <Button size="sm" href="/" attrs={{ target: "_blank" }}>Preview the site</Button>
+          <ButtonLink size="sm" href="/" target="_blank">Preview the site</ButtonLink>
         </div>
 
         <form onsubmit={() => onSaveSite(ed, "basics")}>
@@ -290,7 +290,7 @@ function localLabel(local: string): string {
         <Card title="Photos">
           <CardContent class="stack is-lg">
             <form class="upload row" onsubmit={() => onUpload(ed)}>
-              <Input type="file" multiple files={ed.files} attrs={{ accept: "image/*", "aria-label": "Photos to upload" }} />
+              <Input type="file" multiple files={ed.files} accept="image/*" aria-label="Photos to upload" />
               <Button type="submit" variant="primary" disabled={ed.files.length === 0}>Upload</Button>
             </form>
             <Alert e:if={ed.error.section === "photos"} variant="danger" description={ed.error.message} />
@@ -302,7 +302,7 @@ function localLabel(local: string): string {
                   <Badge e:if={ed.site.coverPhotoId === p.id} variant="accent">Cover</Badge>
                 </div>
                 <div class="photo-body stack is-sm">
-                  <Input value={p.caption} placeholder="Caption" attrs={{ "aria-label": "Caption" }} onchange={() => captionPhoto(p.id, p.caption)} />
+                  <Input value={p.caption} placeholder="Caption" aria-label="Caption" onchange={() => captionPhoto(p.id, p.caption)} />
                   <div class="photo-actions row">
                     <div class="row">
                       <Button size="xs" variant="ghost" icon label="Move earlier" disabled={i === 0} onclick={() => ed.photos = movePhoto(p.id, -1)}><Icon name="arrow-left" /></Button>

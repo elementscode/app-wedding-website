@@ -7,7 +7,7 @@ import { Party, PartyGuest, rsvpChannel, loadPartyByCode, normalizeCode } from "
 import RsvpConfirmationEmail from "#app/emails/rsvp-confirmation";
 import { Alert } from "@elements/ui/alert";
 import { Badge } from "@elements/ui/badge";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Card, CardAction, CardContent, CardFooter } from "@elements/ui/card";
 import { Field, FieldLabel, FieldContent, FieldTitle, FieldDescription, FieldSet, FieldLegend } from "@elements/ui/field";
 import { Input } from "@elements/ui/input";
@@ -226,7 +226,7 @@ function onStartOver(state: RsvpState) {
                        value={state.code}
                        placeholder="ABC123"
                        required
-                       attrs={{ autocomplete: "off", autocapitalize: "characters", spellcheck: "false", maxlength: 12 }} />
+                       autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength={12} />
               </Field>
 
               <Alert e:if={state.error} variant="danger" description={state.error} />
@@ -251,7 +251,7 @@ function onStartOver(state: RsvpState) {
                               value={answer(r)}
                               name={`attending-${r.id}`}
                               onValueChange={(v) => onAttend(r, v === "yes")}
-                              attrs={{ "aria-label": `Reply for ${guestName(state.party, r.id)}` }}>
+                              aria-label={`Reply for ${guestName(state.party, r.id)}`}>
                     <FieldLabel>
                       <Field orientation="horizontal" reserveError={false}>
                         <RadioGroupItem value="yes" />
@@ -268,7 +268,7 @@ function onStartOver(state: RsvpState) {
 
                   <FieldSet e:if={r.attending === true}>
                     <FieldLegend variant="label">Dinner</FieldLegend>
-                    <RadioGroup class="meals" value={r.meal} name={`meal-${r.id}`} attrs={{ "aria-label": `Dinner for ${guestName(state.party, r.id)}` }}>
+                    <RadioGroup class="meals" value={r.meal} name={`meal-${r.id}`} aria-label={`Dinner for ${guestName(state.party, r.id)}`}>
                       <FieldLabel e:for={m of MEALS}>
                         <Field orientation="horizontal" reserveError={false}>
                           <RadioGroupItem value={m.value} />
@@ -288,7 +288,7 @@ function onStartOver(state: RsvpState) {
               </div>
 
               <Field label="Email for your confirmation" required>
-                <Input name="email" type="email" value={state.reply.email} required attrs={{ autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+                <Input name="email" type="email" value={state.reply.email} required autocomplete="email" autocapitalize="none" spellcheck="false" />
               </Field>
 
               <Field label="Request a song">
@@ -328,7 +328,7 @@ function onStartOver(state: RsvpState) {
 
             <div class="cluster replied">
               <Button onclick={() => state.step = "reply"}>Change my reply</Button>
-              <Button variant="primary" href="/">Back to the site</Button>
+              <ButtonLink variant="primary" href="/">Back to the site</ButtonLink>
             </div>
           </CardContent>
         </Card>

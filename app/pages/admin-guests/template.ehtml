@@ -289,7 +289,7 @@ function onCopy(p: Party) {
 
         <div class="guests-layout">
           <div class="stack is-md">
-            <Input class="search" type="search" value={page.search} placeholder="Search parties, guests, codes or emails" attrs={{ "aria-label": "Search the guest list" }} />
+            <Input class="search" type="search" value={page.search} placeholder="Search parties, guests, codes or emails" aria-label="Search the guest list" />
 
             <ul class="party-list">
               <li e:for={p of page.parties.filter((x) => matches(x, page.search))} class="party">
@@ -321,7 +321,7 @@ function onCopy(p: Party) {
                   <div class="stack is-sm">
                     <label class="label">Guests</label>
                     <div e:for={[i, g] of page.editing!.guests.entries()} e:key={(e: [number, { id: string }]) => e[1].id || `new-${e[0]}`} class="guest-row row">
-                      <Input value={g.name} placeholder="Guest name" attrs={{ "aria-label": "Guest name" }} />
+                      <Input value={g.name} placeholder="Guest name" aria-label="Guest name" />
                       <Button size="sm" variant="ghost" onclick={() => page.editing!.guests.splice(i, 1)}>Remove</Button>
                     </div>
                     <div><Button size="sm" onclick={() => page.editing!.guests.push({ id: "", name: "" })}>Add a guest</Button></div>
@@ -372,7 +372,7 @@ function onCopy(p: Party) {
                   <pre class="sample">party,guest,email
 The Nguyen Family,Linh Nguyen,linh@example.com
 The Nguyen Family,Bao Nguyen,</pre>
-                  <Input type="file" files={page.files} attrs={{ accept: ".csv,text/csv", "aria-label": "CSV file" }} />
+                  <Input type="file" files={page.files} accept=".csv,text/csv" aria-label="CSV file" />
                   <Alert e:if={page.importError} variant="danger" description={page.importError} />
                   <Alert e:if={page.imported} variant="success" role="status" description={`Imported ${page.imported!.guests} guests into ${page.imported!.parties} new parties${page.imported!.skipped ? `, skipped ${page.imported!.skipped} incomplete rows` : ""}.`} />
                   <Button type="submit" block>Import guests</Button>
