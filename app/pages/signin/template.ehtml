@@ -57,7 +57,7 @@ function onUseDemo(form: SigninForm) {
                        type="email"
                        value={form.email}
                        required
-                       attrs={{ id: "email", autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+                       id="email" autocomplete="email" autocapitalize="none" spellcheck="false" />
               </Field>
 
               <Field label="Password" required>
@@ -65,7 +65,7 @@ function onUseDemo(form: SigninForm) {
                        type="password"
                        value={form.password}
                        required
-                       attrs={{ id: "password", autocomplete: "current-password" }} />
+                       id="password" autocomplete="current-password" />
               </Field>
 
               <Button type="submit" variant="primary" block>Sign in</Button>

@@ -1,8 +1,8 @@
 import "./style.css";
 import { redirect } from "@elements/app";
 import { Badge } from "@elements/ui/badge";
-import { Button } from "@elements/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@elements/ui/tabs";
+import { Button, ButtonLink } from "@elements/ui/button";
+import { Tabs, TabsList, TabsTriggerLink } from "@elements/ui/tabs";
 import { Toaster } from "@elements/ui/toast";
 import { signout } from "#app/shared/services/auth";
 
@@ -27,12 +27,12 @@ function onSignout() {
 
       <Tabs value={active} class="admin-tabs">
         <TabsList label="Admin">
-          <TabsTrigger e:for={t of TABS} value={t.key} href={t.href}>{t.label}</TabsTrigger>
+          <TabsTriggerLink e:for={t of TABS} value={t.key} href={t.href}>{t.label}</TabsTriggerLink>
         </TabsList>
       </Tabs>
 
       <div class="admin-actions cluster is-sm">
-        <Button variant="ghost" size="sm" href="/" attrs={{ target: "_blank" }}>View site</Button>
+        <ButtonLink variant="ghost" size="sm" href="/" target="_blank">View site</ButtonLink>
         <Button size="sm" onclick={() => onSignout()}>Sign out</Button>
       </div>
     </div>

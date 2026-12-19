@@ -2,9 +2,9 @@ import "./style.css";
 import type { Listener } from "@elements/app";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 import { Badge } from "@elements/ui/badge";
-import { Button } from "@elements/ui/button";
+import { ButtonLink } from "@elements/ui/button";
 import { Card, CardContent } from "@elements/ui/card";
-import { DataTable, DataTableColumn, DataRow } from "@elements/ui/data-table";
+import { DataGrid, dataTable, Column } from "@elements/ui/data-grid";
 import { Empty } from "@elements/ui/empty";
 import { Progress } from "@elements/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@elements/ui/tabs";
@@ -93,28 +93,28 @@ function guestLine(g: Party["guests"][number]): string {
   return `${mark(g.attending)} ${g.name}${g.attending ? ` (${mealLabel(g.meal)})` : ""}`;
 }
 
-const COLUMNS: DataTableColumn[] = [
+const COLUMNS: Column<Party>[] = [
   {
     id: "party",
     header: "Party",
     rowHeader: true,
-    value: (p: DataRow) => `${p.name} ${p.code}`,
-    cell: (p: DataRow) => ({ text: p.name, description: p.code }),
+    value: (p) => `${p.name} ${p.code}`,
+    cell: (p) => ({ text: p.name, description: p.code }),
   },
   {
     id: "guests",
     header: "Guests",
     type: "multiline",
     sortable: false,
-    value: (p: DataRow) => (p as Party).guests.map(guestLine).join("\n"),
+    value: (p) => p.guests.map(guestLine).join("\n"),
   },
   { key: "message", header: "Note", wrap: true, sortable: false },
   {
     id: "replied",
     header: "Replied",
-    value: (p: DataRow) => p.respondedAt,
+    value: (p) => p.respondedAt,
     sortUndefined: "last",
-    cell: (p: DataRow) => p.respondedAt ? when(p.respondedAt) : { text: "Waiting", tone: "warning" },
+    cell: (p) => p.respondedAt ? when(p.respondedAt) : { text: "Waiting", tone: "warning" },
   },
 ];
 
@@ -166,7 +166,7 @@ function filterCount(t: Tracker, f: Filter): number {
           </div>
           <div class="cluster is-sm">
             <Badge variant="success" dot class="live">Live</Badge>
-            <Button size="sm" href="/admin/rsvps.csv" attrs={{ download: "rsvps.csv" }}>Export CSV</Button>
+            <ButtonLink size="sm" href="/admin/rsvps.csv" download="rsvps.csv">Export CSV</ButtonLink>
           </div>
         </div>
 
@@ -211,7 +211,7 @@ function filterCount(t: Tracker, f: Filter): number {
                 <li e:for={m of trackerStats(t.parties).meals} e:key={(m: { value: string }) => m.value}>
                   <span>{m.label}</span>
                   <strong>{m.count}</strong>
-                  <Progress class="meal-bar" value={m.count} max={Math.max(trackerStats(t.parties).attending, 1)} size="lg" attrs={{ "aria-label": `${m.label}: ${m.count}` }} />
+                  <Progress class="meal-bar" value={m.count} max={Math.max(trackerStats(t.parties).attending, 1)} size="lg" aria-label={`${m.label}: ${m.count}`} />
                 </li>
               </ul>
             </CardContent>
@@ -251,28 +251,29 @@ function filterCount(t: Tracker, f: Filter): number {
             </TabsList>
           </Tabs>
 
-          <DataTable class="parties"
-                     data={visibleParties(t)}
-                     columns={COLUMNS}
-                     label="Parties"
-                     search={t.search}
-                     searchPlaceholder="Search names or codes"
-                     sorting={[{ id: "replied", desc: true }]}
-                     columnMenu={false}
-                     filterable={false}
-                     exportable={false}
-                     hideable={false}
-                     reorderable={false}
-                     resizable={false}
-                     pinnable={false}
-                     groupable={false}
-                     viewMenu={false}
-                     savedViews={false}
-                     pagination={false}
-                     footer={false}
-                     rowTone={(p: DataRow) => p.id === t.fresh ? "success" : ""}>
+          <DataGrid class="parties"
+                    label="Parties"
+                    table={dataTable(visibleParties(t), {
+                      columns: COLUMNS,
+                      rowTone: (p) => p.id === t.fresh ? "success" : "",
+                    })}
+                    search={t.search}
+                    searchPlaceholder="Search names or codes"
+                    sorting={[{ id: "replied", desc: true }]}
+                    columnMenu={false}
+                    filterable={false}
+                    exportable={false}
+                    hideable={false}
+                    reorderable={false}
+                    resizable={false}
+                    pinnable={false}
+                    groupable={false}
+                    viewMenu={false}
+                    savedViews={false}
+                    pagination={false}
+                    footer={false}>
             <Empty slot="empty" description="No parties match." />
-          </DataTable>
+          </DataGrid>
         </div>
       </div>
     </AdminShell>
